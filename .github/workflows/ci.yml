@@ -54,7 +54,7 @@ jobs:
   ci:
     if: ${{ (always()) && github.event.pull_request.draft != true }}
     needs: php
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-slim
     timeout-minutes: 1
     steps:
       - name: Require every supported PHP runtime to pass
