@@ -42,14 +42,15 @@ jobs:
           composer check-platform-reqs --lock
 
       - name: Install locked dependencies without scripts or plugins
+        id: install
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
 
-      - parallel:
-          - name: Validate dependency manifest
-            run: composer validate --strict
+      - name: Validate dependency manifest
+        run: composer validate --strict
 
-          - name: Lint and exercise offline contracts
-            run: composer check
+      - name: Lint and exercise offline contracts
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: composer check
 
   ci:
     if: ${{ (always()) && github.event.pull_request.draft != true }}
