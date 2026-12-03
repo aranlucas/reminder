@@ -33,6 +33,7 @@ Before any public deployment, review access control/rate limiting and carrier av
 ## Offline checks
 
 ```sh
+composer check-platform-reqs --lock
 composer validate --strict
 composer check
 ```
@@ -40,3 +41,20 @@ composer check
 The tests use fake delivery outcomes and an in-memory SMTP adapter, and unset SMTP configuration for entrypoint checks. They require the installed dependencies but no credentials, and do not contact SMTP servers or send notifications.
 
 Run `composer audit --locked` separately when network access is available; it queries the advisory service and is not an offline check.
+
+### Git hooks
+
+Install [hk](https://hk.jdx.dev/getting_started.html) 2.15 or newer and run `hk install` once in your clone. The pre-commit hook formats whitespace and lints staged PHP. The pre-push hook verifies your PHP platform, installs locked dependencies, validates the manifest, and runs the full suite on your local PHP version. Install dependencies during setup and push from a clean checkout of the branch you are pushing so the hook checks that tree.
+
+### CI matrix
+
+With [act](https://github.com/nektos/act) and Docker, run the four PHP jobs and their aggregate check from a clean checkout:
+
+```sh
+act push -W .github/workflows/ci.yml -j ci \
+  -P ubuntu-24.04=ghcr.io/catthehacker/ubuntu:act-24.04 \
+  -P ubuntu-slim=ghcr.io/catthehacker/ubuntu:act-24.04 \
+  --container-daemon-socket -
+```
+
+act copies the repository into separate containers. Keep this behavior so the PHP jobs each install their own dependencies. The Dependabot merge workflow is triggered by a completed GitHub Actions run for a GitHub PR and uses GitHub's workflow token.
